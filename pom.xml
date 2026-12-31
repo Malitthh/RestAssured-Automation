@@ -27,7 +27,6 @@
 			<groupId>io.rest-assured</groupId>
 			<artifactId>rest-assured</artifactId>
 			<version>${rest-assured.version}</version>
-			<scope>test</scope>
 		</dependency>
 		<!-- Lets a check use a path into the JSON, such as body("message", ...) -->
 		<dependency>
@@ -47,7 +46,6 @@
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
 			<version>${jackson.version}</version>
-			<scope>test</scope>
 		</dependency>
 		<!-- Runs the tests -->
 		<dependency>
@@ -68,7 +66,6 @@
 			<groupId>org.awaitility</groupId>
 			<artifactId>awaitility</artifactId>
 			<version>${awaitility.version}</version>
-			<scope>test</scope>
 		</dependency>
 		<!-- Prints warnings from the libraries on the console -->
 		<dependency>
@@ -90,6 +87,62 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>3.16.0</version>
+				<configuration>
+					<!-- Every compiler warning stops the build -->
+					<compilerArgs>
+						<arg>-Xlint:all</arg>
+					</compilerArgs>
+					<failOnWarning>true</failOnWarning>
+				</configuration>
+			</plugin>
+			<!-- Formatting. Fix it with: mvnw spotless:apply -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<lineEndings>PRESERVE</lineEndings>
+					<java>
+						<palantirJavaFormat>
+							<version>2.103.0</version>
+						</palantirJavaFormat>
+						<importOrder/>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Code rules, with the comment rule. See docs/CODE-GUIDE.md -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+				<configuration>
+					<configLocation>config/checkstyle.xml</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>12.3.1</version>
+					</dependency>
+				</dependencies>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -97,7 +150,7 @@
 				<!-- Stay on 3.5.x: later versions no longer write TestNG's HTML report -->
 				<version>3.5.6</version>
 				<configuration>
-					<!-- Four tests at a time. Every test makes its own pet, so they don't disturb each other. -->
+					<!-- Four tests at a time. Every test makes its own data, so they don't disturb each other. -->
 					<parallel>methods</parallel>
 					<threadCount>4</threadCount>
 				</configuration>
