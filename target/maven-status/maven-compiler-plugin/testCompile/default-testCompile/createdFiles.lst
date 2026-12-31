@@ -1,1 +1,11 @@
-Petstore\api\automation\PetstoreRequests.class
+petstore\tests\FindByStatusTest.class
+petstore\api\PetClient.class
+petstore\tests\BaseTest.class
+petstore\model\Pet$Category.class
+petstore\model\Pet.class
+petstore\model\Pet$Tag.class
+petstore\tests\PetTest.class
+petstore\model\PetData$1.class
+petstore\model\PetData.class
+petstore\tests\WrongRequestTest.class
+petstore\api\PetstoreSpec.class
