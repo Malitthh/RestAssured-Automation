@@ -1,55 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	<groupId>RestAssured-Automation</groupId>
-	<artifactId>RestAssured-Automation</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+
+	<groupId>petstore</groupId>
+	<artifactId>restassured-automation</artifactId>
+	<version>1.0.0</version>
+	<name>restassured-automation</name>
+	<description>REST Assured and TestNG practice project for the Swagger Petstore API</description>
+
+	<properties>
+		<maven.compiler.release>17</maven.compiler.release>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<rest-assured.version>7.0.1</rest-assured.version>
+		<testng.version>7.13.0</testng.version>
+		<assertj.version>3.27.7</assertj.version>
+		<jackson.version>2.23.1</jackson.version>
+		<awaitility.version>4.4.1</awaitility.version>
+		<slf4j.version>2.0.20</slf4j.version>
+	</properties>
 
 	<dependencies>
-		<dependency>
-			<groupId>org.testng</groupId>
-			<artifactId>testng</artifactId>
-			<version>7.4.0</version> <!-- Use the latest version -->
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>io.cucumber</groupId>
-			<artifactId>cucumber-java</artifactId>
-			<version>6.11.0</version>
-		</dependency>
-		<dependency>
-			<groupId>io.cucumber</groupId>
-			<artifactId>cucumber-junit</artifactId>
-			<version>6.11.0</version>
-			<scope>test</scope>
-		</dependency>
-
-		<!-- REST Assured dependency -->
+		<!-- Sends the requests and checks the responses -->
 		<dependency>
 			<groupId>io.rest-assured</groupId>
 			<artifactId>rest-assured</artifactId>
-			<version>4.4.0</version>
+			<version>${rest-assured.version}</version>
+		</dependency>
+		<!-- Lets a check use a path into the JSON, such as body("message", ...) -->
+		<dependency>
+			<groupId>io.rest-assured</groupId>
+			<artifactId>json-path-gpath</artifactId>
+			<version>${rest-assured.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>com.googlecode.json-simple</groupId>
-			<artifactId>json-simple</artifactId>
-			<version>1.1.1</version> <!-- Or the latest version -->
+			<groupId>io.rest-assured</groupId>
+			<artifactId>json-schema-validator</artifactId>
+			<version>${rest-assured.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Turns JSON into Java objects and back -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+			<version>${jackson.version}</version>
+		</dependency>
+		<!-- Runs the tests -->
+		<dependency>
+			<groupId>org.testng</groupId>
+			<artifactId>testng</artifactId>
+			<version>${testng.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Readable assertions: assertThat(actual).isEqualTo(expected) -->
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<version>${assertj.version}</version>
+			<scope>test</scope>
+		</dependency>
+		<!-- Asks again until the answer is right or the time is up -->
+		<dependency>
+			<groupId>org.awaitility</groupId>
+			<artifactId>awaitility</artifactId>
+			<version>${awaitility.version}</version>
+		</dependency>
+		<!-- Prints warnings from the libraries on the console -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<version>${slf4j.version}</version>
+			<scope>test</scope>
 		</dependency>
 	</dependencies>
+
 	<build>
 		<plugins>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>3.5.0</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.1</version>
+				<version>3.16.0</version>
 				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
+					<!-- Every compiler warning stops the build -->
+					<compilerArgs>
+						<arg>-Xlint:all</arg>
+					</compilerArgs>
+					<failOnWarning>true</failOnWarning>
+				</configuration>
+			</plugin>
+			<!-- Formatting. Fix it with: mvnw spotless:apply -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>3.12.0</version>
+				<configuration>
+					<lineEndings>PRESERVE</lineEndings>
+					<java>
+						<palantirJavaFormat>
+							<version>2.103.0</version>
+						</palantirJavaFormat>
+						<importOrder/>
+						<removeUnusedImports/>
+					</java>
+				</configuration>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Code rules, with the comment rule. See docs/CODE-GUIDE.md -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-checkstyle-plugin</artifactId>
+				<version>3.6.0</version>
+				<configuration>
+					<configLocation>config/checkstyle.xml</configLocation>
+					<includeTestSourceDirectory>true</includeTestSourceDirectory>
+				</configuration>
+				<dependencies>
+					<dependency>
+						<groupId>com.puppycrawl.tools</groupId>
+						<artifactId>checkstyle</artifactId>
+						<version>12.3.1</version>
+					</dependency>
+				</dependencies>
+				<executions>
+					<execution>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<!-- Stay on 3.5.x: later versions no longer write TestNG's HTML report -->
+				<version>3.5.6</version>
+				<configuration>
+					<!-- Four tests at a time. Every test makes its own data, so they don't disturb each other. -->
+					<parallel>methods</parallel>
+					<threadCount>4</threadCount>
 				</configuration>
 			</plugin>
 		</plugins>
 	</build>
-
 </project>

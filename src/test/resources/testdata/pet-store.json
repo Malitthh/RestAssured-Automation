@@ -1,0 +1,29 @@
+[
+    {
+        "category": { "id": 1, "name": "dogs" },
+        "name": "Rex",
+        "photoUrls": ["https://example.com/rex.jpg"],
+        "tags": [{ "id": 1, "name": "friendly" }],
+        "status": "available"
+    },
+    {
+        "category": { "id": 2, "name": "cats" },
+        "name": "Tom",
+        "photoUrls": ["https://example.com/tom-1.jpg", "https://example.com/tom-2.jpg"],
+        "tags": [{ "id": 2, "name": "sleepy" }, { "id": 3, "name": "indoor" }],
+        "status": "pending"
+    },
+    {
+        "category": { "id": 1, "name": "dogs" },
+        "name": "සුදු බල්ලා",
+        "photoUrls": ["https://example.com/sudu.jpg"],
+        "tags": [],
+        "status": "sold"
+    },
+    {
+        "name": "Doggie with only the required fields",
+        "photoUrls": [],
+        "tags": [],
+        "status": "available"
+    }
+]
